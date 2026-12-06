@@ -20,7 +20,7 @@ Regex-based detection with checksum validation (Luhn for payment cards, Verhoeff
 ## Install
 
 ```bash
-git clone https://github.com/yourname/piiscrub
+git clone https://github.com/arvenugopal/piiscrub
 cd piiscrub
 cargo install --path .
 ```
@@ -63,7 +63,7 @@ kubectl logs my-pod | piiscrub > clean.log
 
 ```toml
 [dependencies]
-piiscrub = { git = "https://github.com/yourname/piiscrub" }
+piiscrub = { git = "https://github.com/arvenugopal/piiscrub" }
 ```
 
 ```rust
