@@ -6,7 +6,7 @@ rust-version = "1.70"
 description = "Fast PII detection and redaction for text headed into LLMs and agent pipelines"
 license = "MIT"
 readme = "README.md"
-repository = "https://github.com/yourname/piiscrub"
+repository = "https://github.com/arvenugopal/piiscrub"
 keywords = ["pii", "redaction", "privacy", "llm", "security"]
 categories = ["text-processing", "command-line-utilities"]
 
