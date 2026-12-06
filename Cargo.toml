@@ -1,0 +1,14 @@
+[package]
+name = "piiscrub"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+description = "Fast PII detection and redaction for text headed into LLMs and agent pipelines"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/yourname/piiscrub"
+keywords = ["pii", "redaction", "privacy", "llm", "security"]
+categories = ["text-processing", "command-line-utilities"]
+
+[dependencies]
+regex = "1"
