@@ -1,0 +1,23 @@
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "piiscrub"
+version = "0.1.0"
+description = "Fast PII detection and redaction for text headed into LLMs and agent pipelines"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+keywords = ["pii", "redaction", "privacy", "llm", "security"]
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+]
+
+[project.urls]
+Repository = "https://github.com/arvenugopal/piiscrub"
+
+[tool.maturin]
+features = ["pyo3/extension-module"]
