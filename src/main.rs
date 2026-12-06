@@ -84,6 +84,7 @@ fn write_private(path: &str, data: &[u8]) -> io::Result<()> {
 
 fn run() -> Result<ExitCode, String> {
     let mut mode = Mode::Redact(Style::Label);
+    let mut mode_flag: Option<String> = None;
     let mut kinds: Vec<Kind> = Kind::ALL.to_vec();
     let mut files: Vec<String> = Vec::new();
 
@@ -98,12 +99,21 @@ fn run() -> Result<ExitCode, String> {
                 println!("piiscrub {}", env!("CARGO_PKG_VERSION"));
                 return Ok(ExitCode::SUCCESS);
             }
-            "--mask" => mode = Mode::Redact(Style::Mask),
-            "--detect" => mode = Mode::Detect,
-            "--tokenize" => {
-                mode = Mode::Tokenize(args.next().ok_or("--tokenize needs a vault file")?)
+            "--mask" | "--detect" | "--tokenize" | "--restore" => {
+                // Silently letting the last flag win would turn `--detect` in a
+                // CI check into a redact that always succeeds.
+                if let Some(previous) = mode_flag.replace(arg.clone()) {
+                    return Err(format!("{previous} and {arg} cannot be used together"));
+                }
+                mode = match arg.as_str() {
+                    "--mask" => Mode::Redact(Style::Mask),
+                    "--detect" => Mode::Detect,
+                    "--tokenize" => {
+                        Mode::Tokenize(args.next().ok_or("--tokenize needs a vault file")?)
+                    }
+                    _ => Mode::Restore(args.next().ok_or("--restore needs a vault file")?),
+                };
             }
-            "--restore" => mode = Mode::Restore(args.next().ok_or("--restore needs a vault file")?),
             "--only" => {
                 let list = args.next().ok_or("--only needs a comma-separated list")?;
                 kinds = Kind::parse_list(&list).map_err(|name| format!("unknown kind: {name}"))?;
