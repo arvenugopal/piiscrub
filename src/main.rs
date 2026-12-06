@@ -14,7 +14,7 @@ OPTIONS:
         --mask           Replace letters and digits with '*' instead of [LABEL]
         --detect         Print findings (file:start-end  KIND) instead of
                          redacting; exits with status 1 if anything is found
-        --only <LIST>    Comma-separated kinds: email,phone,aadhaar,pan,card,ip
+        --only <LIST>    Comma-separated kinds: email,phone,aadhaar,pan,card,ip,gstin,ifsc
     -h, --help           Show this help
     -V, --version        Show version";
 

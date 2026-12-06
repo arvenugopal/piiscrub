@@ -24,17 +24,21 @@ pub enum Kind {
     Pan,
     CreditCard,
     Ipv4,
+    Gstin,
+    Ifsc,
 }
 
 impl Kind {
     /// Every supported kind, in a stable order.
-    pub const ALL: [Kind; 6] = [
+    pub const ALL: [Kind; 8] = [
         Kind::Email,
         Kind::Phone,
         Kind::Aadhaar,
         Kind::Pan,
         Kind::CreditCard,
         Kind::Ipv4,
+        Kind::Gstin,
+        Kind::Ifsc,
     ];
 
     /// The label used in redacted output, e.g. `EMAIL`.
@@ -46,6 +50,8 @@ impl Kind {
             Kind::Pan => "PAN",
             Kind::CreditCard => "CREDIT_CARD",
             Kind::Ipv4 => "IPV4",
+            Kind::Gstin => "GSTIN",
+            Kind::Ifsc => "IFSC",
         }
     }
 
@@ -58,6 +64,8 @@ impl Kind {
             "pan" => Some(Kind::Pan),
             "card" | "credit_card" | "creditcard" => Some(Kind::CreditCard),
             "ip" | "ipv4" => Some(Kind::Ipv4),
+            "gstin" | "gst" => Some(Kind::Gstin),
+            "ifsc" => Some(Kind::Ifsc),
             _ => None,
         }
     }
@@ -149,6 +157,12 @@ fn detectors() -> &'static [Detector] {
                 r"\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b",
                 None,
             ),
+            build(
+                Kind::Gstin,
+                r"\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b",
+                Some(gstin_valid),
+            ),
+            build(Kind::Ifsc, r"\b[A-Z]{4}0[A-Z0-9]{6}\b", None),
         ]
     })
 }
@@ -217,6 +231,24 @@ fn verhoeff_valid(s: &str) -> bool {
         c = VERHOEFF_D[c as usize][VERHOEFF_P[i % 8][d as usize] as usize];
     }
     c == 0
+}
+
+/// GSTIN checksum (base-36 weighted sum), used by Indian GST registration numbers.
+fn gstin_valid(s: &str) -> bool {
+    const CHARS: &[u8] = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    let bytes = s.as_bytes();
+    if bytes.len() != 15 {
+        return false;
+    }
+    let mut sum = 0usize;
+    for (i, &b) in bytes[..14].iter().enumerate() {
+        let Some(value) = CHARS.iter().position(|&c| c == b) else {
+            return false;
+        };
+        let product = value * if i % 2 == 0 { 1 } else { 2 };
+        sum += product / 36 + product % 36;
+    }
+    CHARS[(36 - sum % 36) % 36] == bytes[14]
 }
 
 /// Find all PII of the given kinds. Overlapping matches are resolved by
@@ -328,6 +360,19 @@ mod tests {
         assert_eq!(kinds_of("card 4111 1111 1111 1111"), vec![Kind::CreditCard]);
         assert_eq!(kinds_of("card 4111-1111-1111-1111"), vec![Kind::CreditCard]);
         assert!(kinds_of("card 4111 1111 1111 1112").is_empty());
+    }
+
+    #[test]
+    fn gstin_requires_valid_checksum() {
+        assert_eq!(kinds_of("GST 27AAPFU0939F1ZV"), vec![Kind::Gstin]);
+        assert_eq!(kinds_of("GST 27ABCDE1234F1Z0"), vec![Kind::Gstin]);
+        assert!(kinds_of("GST 27AAPFU0939F1ZW").is_empty());
+    }
+
+    #[test]
+    fn detects_ifsc() {
+        assert_eq!(kinds_of("IFSC SBIN0001234"), vec![Kind::Ifsc]);
+        assert!(kinds_of("IFSC SBIN1001234").is_empty());
     }
 
     #[test]
