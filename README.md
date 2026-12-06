@@ -14,6 +14,8 @@ Regex-based detection with checksum validation (Luhn for payment cards, Verhoeff
 | `PAN` | `ABCDE1234F` | Indian Permanent Account Number format |
 | `CREDIT_CARD` | `4111 1111 1111 1111` | 13-19 digits, Luhn checksum must pass |
 | `IPV4` | `10.0.0.1` | |
+| `GSTIN` | `27AAPFU0939F1ZV` | 15 characters, GST checksum must pass |
+| `IFSC` | `SBIN0001234` | Indian bank branch code |
 
 ## Install
 
@@ -90,7 +92,7 @@ for f in detect("host 10.0.0.1") {
 ## Roadmap
 
 - [ ] Python bindings (PyO3 + maturin) so it can be used from agent frameworks
-- [ ] More detectors (IFSC, GSTIN, passport numbers, IPv6)
+- [ ] More detectors (passport numbers, IPv6)
 - [ ] Reversible tokenization (replace with stable placeholders and restore later)
 - [ ] Benchmarks against pure-Python regex implementations
 - [ ] Streaming mode for very large files
